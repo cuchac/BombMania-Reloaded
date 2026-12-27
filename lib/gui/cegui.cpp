@@ -102,7 +102,7 @@ void CEGui::drawFrame(){
    // update fps fields
    doFPSUpdate();
 
-   guiSystem.renderAllGUIContexts();
+   renderGUI();
 
    // render FPS:
    CEGUI::Font* fnt = guiSystem.getDefaultGUIContext().getDefaultFont();
@@ -111,6 +111,37 @@ void CEGui::drawFrame(){
       //guiSystem.getRenderer()->setQueueingEnabled(false);
       //fnt->drawText(fps_textbuff, CEGUI::Vector3f(0, 0, 0), guiSystem.getRenderer()->getRect());
    }
+}
+
+// Renders all GUI contexts in a clean GL state. The game uses the fixed
+// function pipeline (lighting, texturing, depth test, its own matrices and
+// bound textures) and CEGUI must neither inherit that state nor leave its own
+// behind.
+void CEGui::renderGUI(){
+   glPushAttrib(GL_ALL_ATTRIB_BITS);
+   glPushClientAttrib(GL_CLIENT_ALL_ATTRIB_BITS);
+   glMatrixMode(GL_PROJECTION);
+   glPushMatrix();
+   glMatrixMode(GL_MODELVIEW);
+   glPushMatrix();
+
+   glDisable(GL_LIGHTING);
+   glDisable(GL_DEPTH_TEST);
+   glDisable(GL_CULL_FACE);
+   glDisable(GL_FOG);
+   glDisable(GL_ALPHA_TEST);
+   glDisable(GL_NORMALIZE);
+   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+   glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+   CEGUI::System::getSingleton().renderAllGUIContexts();
+
+   glMatrixMode(GL_MODELVIEW);
+   glPopMatrix();
+   glMatrixMode(GL_PROJECTION);
+   glPopMatrix();
+   glPopClientAttrib();
+   glPopAttrib();
 }
 
 void CEGui::reshape(int w, int h)

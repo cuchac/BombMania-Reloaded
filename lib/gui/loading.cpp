@@ -67,18 +67,10 @@ void Loading::onLoading()
 
 void Loading::drawFrame()
 {
-   CEGUI::System& guiSystem = CEGUI::System::getSingleton();
-
    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
    setCamera();
 
-    glDisable(GL_DEPTH_TEST);
-    glDisable(GL_TEXTURE_2D);
-
-    guiSystem.renderAllGUIContexts();
-
-    glEnable(GL_TEXTURE_2D);
-    glEnable(GL_DEPTH_TEST);
+    menu->renderGUI();
 
    glFlush();
    glutSwapBuffers();

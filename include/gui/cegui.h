@@ -47,6 +47,7 @@ class CEGui {
       void setFocus(enum windowName window);
       
       void drawFrame();
+      void renderGUI();
 
       static void mouseMotion(int x, int y);
       static bool mouseButton(int button, int state, int x, int y);
