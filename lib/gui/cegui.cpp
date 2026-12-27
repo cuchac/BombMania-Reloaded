@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <string>
 #include "bombmania.h"
 #include "gui/cegui.h"
 #include "gui/mainmenu.h"
@@ -23,6 +24,13 @@ char CEGui::fps_textbuff[16];
 
 CEGui::CEGui(){
    glutSetCursor(GLUT_CURSOR_NONE);
+
+   // Keep the CEGUI log out of the current directory, which may not be writable
+   // (e.g. when started from a read-only AppImage mount or a system directory).
+   const char *home = getenv("HOME");
+   std::string logFile = std::string(home ? home : "/tmp") + "/.bombmania-cegui.log";
+   new CEGUI::DefaultLogger();
+   CEGUI::Logger::getSingleton().setLogFilename(logFile.c_str());
 
    renderer = &CEGUI::OpenGLRenderer::bootstrapSystem();
 

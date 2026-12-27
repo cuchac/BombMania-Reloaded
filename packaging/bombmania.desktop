@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=BomB Mania
+Comment=Space bomber game
+Exec=bombmania
+Icon=bombmania
+Categories=Game;ArcadeGame;
+Terminal=false

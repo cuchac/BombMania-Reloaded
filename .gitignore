@@ -3,3 +3,7 @@ dist/
 build-windows/
 dist-windows/
 CEGUI.log
+.cache/
+AppDir/
+build-appimage/
+*.AppImage
