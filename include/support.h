@@ -1,11 +1,12 @@
 #ifndef SUPPORT_H_
 #define SUPPORT_H_
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(__MINGW32__)
 	#include "windows.h"
 	typedef unsigned long timespec;	
 #else
-	#include "sys/time.h"
+	#include <time.h>
+	#include <sys/time.h>
 #endif
 
 #include "bombmania.h"

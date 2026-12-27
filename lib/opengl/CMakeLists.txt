@@ -2,11 +2,7 @@
 add_library (module_opengl draw.cpp opengl.cpp control.cpp objects.cpp playerOpengl.cpp gameOpengl.cpp worldOpengl.cpp)
 
 IF(WIN32)
-   TARGET_LINK_LIBRARIES(module_opengl opengl32 glu32)	
-   LINK_DIRECTORIES(${CMAKE_SOURCE_DIR}/win32/lib)
-   INSTALL(FILES ${CMAKE_SOURCE_DIR}/win32/lib/glut32.dll DESTINATION "")
-   INSTALL(FILES ${CMAKE_SOURCE_DIR}/win32/lib/libpng13.dll DESTINATION "")
-   INSTALL(FILES ${CMAKE_SOURCE_DIR}/win32/lib/zlib1.dll DESTINATION "")
+   TARGET_LINK_LIBRARIES(module_opengl ${WIN_LIBS})
 ENDIF(WIN32)
 
 IF(UNIX)

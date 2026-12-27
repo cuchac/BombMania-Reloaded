@@ -1,0 +1,54 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    g++-mingw-w64-x86-64-posix gcc-mingw-w64-x86-64-posix mingw-w64-tools \
+    cmake make pkg-config ca-certificates curl xz-utils bzip2 patch python3 git \
+    && rm -rf /var/lib/apt/lists/* \
+    && update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix \
+    && update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+
+ENV PREFIX=/opt/mingw-deps
+RUN printf '%s\n' \
+  'set(CMAKE_SYSTEM_NAME Windows)' \
+  'set(CMAKE_SYSTEM_PROCESSOR x86_64)' \
+  'set(CMAKE_C_COMPILER x86_64-w64-mingw32-gcc)' \
+  'set(CMAKE_CXX_COMPILER x86_64-w64-mingw32-g++)' \
+  'set(CMAKE_RC_COMPILER x86_64-w64-mingw32-windres)' \
+  'set(CMAKE_FIND_ROOT_PATH /usr/x86_64-w64-mingw32 /opt/mingw-deps)' \
+  'set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)' \
+  'set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)' \
+  'set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)' \
+  > /opt/toolchain.cmake
+
+WORKDIR /tmp/deps
+RUN curl -fsSL https://download.savannah.gnu.org/releases/freetype/freetype-2.13.2.tar.xz | tar xJ && \
+    cmake -S freetype-2.13.2 -B ft -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DCMAKE_INSTALL_PREFIX=$PREFIX \
+      -DBUILD_SHARED_LIBS=ON -DFT_DISABLE_ZLIB=ON -DFT_DISABLE_BZIP2=ON -DFT_DISABLE_PNG=ON -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON && \
+    cmake --build ft -j$(nproc) && cmake --install ft
+RUN curl -fsSL https://github.com/FreeGLUTProject/freeglut/releases/download/v3.4.0/freeglut-3.4.0.tar.gz | tar xz && \
+    cmake -S freeglut-3.4.0 -B fg -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DCMAKE_INSTALL_PREFIX=$PREFIX \
+      -DFREEGLUT_BUILD_STATIC_LIBS=OFF -DFREEGLUT_BUILD_DEMOS=OFF -DFREEGLUT_REPLACE_GLUT=ON && \
+    cmake --build fg -j$(nproc) && cmake --install fg
+RUN curl -fsSL https://sourceforge.net/projects/pcre/files/pcre/8.45/pcre-8.45.tar.bz2/download | tar xj && \
+    cmake -S pcre-8.45 -B pcre -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DCMAKE_INSTALL_PREFIX=$PREFIX \
+      -DBUILD_SHARED_LIBS=ON -DPCRE_SUPPORT_UTF=ON -DPCRE_SUPPORT_UNICODE_PROPERTIES=ON -DPCRE_BUILD_PCRECPP=OFF -DPCRE_BUILD_TESTS=OFF -DPCRE_BUILD_PCREGREP=OFF && \
+    cmake --build pcre -j$(nproc) && cmake --install pcre
+RUN curl -fsSL https://github.com/nigels-com/glew/releases/download/glew-2.2.0/glew-2.2.0.tgz | tar xz && \
+    cmake -S glew-2.2.0/build/cmake -B glew -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DCMAKE_INSTALL_PREFIX=$PREFIX \
+      -DBUILD_UTILS=OFF -DBUILD_SHARED_LIBS=ON && \
+    cmake --build glew -j$(nproc) && cmake --install glew
+RUN apt-get update && apt-get install -y --no-install-recommends libglm-dev librapidxml-dev && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL https://github.com/CEGUI/cegui/archive/refs/tags/v0-8-7.tar.gz | tar xz && \
+    cmake -S cegui-0-8-7 -B cegui -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DCMAKE_INSTALL_PREFIX=$PREFIX \
+      -DCMAKE_PREFIX_PATH=$PREFIX -DGLM_H_PATH=/usr/include -DRAPIDXML_H_PATH=/usr/include/rapidxml -DCEGUI_BUILD_RENDERER_DIRECT3D9=OFF -DCEGUI_BUILD_RENDERER_DIRECT3D10=OFF -DCEGUI_BUILD_RENDERER_DIRECT3D11=OFF -DGLEW_LIB=$PREFIX/lib/libglew32.dll.a -DGLEW_H_PATH=$PREFIX/include -DCEGUI_BUILD_RENDERER_OPENGL=ON -DCEGUI_BUILD_RENDERER_OPENGL3=OFF \
+      -DCEGUI_BUILD_XMLPARSER_RAPIDXML=ON -DCEGUI_BUILD_IMAGECODEC_STB=ON -DCEGUI_OPTION_DEFAULT_XMLPARSER=RapidXMLParser -DCEGUI_OPTION_DEFAULT_IMAGECODEC=STBImageCodec -DCEGUI_BUILD_PYTHON_MODULES=OFF -DCEGUI_SAMPLES_ENABLED=OFF -DCEGUI_BUILD_APPLICATION_TEMPLATES=OFF \
+      -DCMAKE_CXX_FLAGS="-fpermissive -w"
+RUN cmake --build cegui -j$(nproc) > /tmp/cegui-build.log 2>&1 || (grep -B2 -A8 -E "error|Error" /tmp/cegui-build.log | head -60; exit 1)
+RUN cmake --install cegui >/dev/null
+RUN curl -fsSL https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.xz | tar xJ && \
+    cmake -S zlib-1.3.1 -B zlib -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DCMAKE_INSTALL_PREFIX=$PREFIX && \
+    cmake --build zlib -j$(nproc) && cmake --install zlib && rm -f $PREFIX/lib/libzlibstatic.a
+RUN curl -fsSL https://download.sourceforge.net/libpng/libpng-1.6.43.tar.xz | tar xJ && \
+    cmake -S libpng-1.6.43 -B png -DCMAKE_TOOLCHAIN_FILE=/opt/toolchain.cmake -DCMAKE_INSTALL_PREFIX=$PREFIX \
+      -DCMAKE_PREFIX_PATH=$PREFIX -DPNG_SHARED=ON -DPNG_STATIC=OFF -DPNG_TESTS=OFF -DPNG_TOOLS=OFF && \
+    cmake --build png -j$(nproc) && cmake --install png

@@ -1,7 +1,7 @@
 ADD_EXECUTABLE(bombmania settings.cpp support.cpp bombmania.cpp player.cpp game.cpp world.cpp controls.cpp)
 
 IF(WIN32)
-   LINK_DIRECTORIES(${CMAKE_SOURCE_DIR}\\win32\\lib)
+   TARGET_LINK_LIBRARIES(bombmania ${WIN_LIBS})
 ENDIF(WIN32)
 
 IF(UNIX)

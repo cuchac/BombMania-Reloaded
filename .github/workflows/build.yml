@@ -27,3 +27,22 @@ jobs:
         with:
           name: bombmania-linux-x86_64
           path: bombmania-linux-x86_64.tar.gz
+
+  windows:
+    # Cross-compiled with MinGW-w64 inside Docker (see Dockerfile.windows)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cross-compile for Windows
+        run: ./build-windows.sh
+
+      - name: Package
+        run: |
+          cd dist-windows
+          zip -r ../bombmania-windows-x86_64.zip .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bombmania-windows-x86_64
+          path: bombmania-windows-x86_64.zip

@@ -123,7 +123,7 @@ bool Settings::save()
 
    pElem = root->InsertEndChild(TiXmlElement("Controls"))->ToElement();
 
-   for(uint x=0; x<m_controls.size(); x++)
+   for(unsigned int x=0; x<m_controls.size(); x++)
    {
       TiXmlElement tmp("Controler");
       tmp.SetAttribute("name", m_controls[x]->m_sName);
@@ -136,7 +136,7 @@ bool Settings::save()
 
    pElem = root->InsertEndChild(TiXmlElement("Players"))->ToElement();
 
-   for(uint x=0; x<m_players.size(); x++)
+   for(unsigned int x=0; x<m_players.size(); x++)
    {
       TiXmlElement tmp("Player");
       tmp.SetAttribute("name", m_players[x].m_sName);

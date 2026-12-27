@@ -61,7 +61,7 @@ void setTimer(int seconds, void * function, void * parameter){
 #include <string.h>
 #include <limits.h>
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(__MINGW32__)
 	float getTimeDiff(timespec &timeInput){
 	  DWORD timeValue;
 	  float ret;
@@ -79,7 +79,7 @@ void setTimer(int seconds, void * function, void * parameter){
 #endif
         
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(__MINGW32__)
         void getCurTime(timespec &time){
 	  time = GetTickCount();
 	}
@@ -90,7 +90,7 @@ void setTimer(int seconds, void * function, void * parameter){
 #endif
         
         
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(__MINGW32__)
         void modifyTime(timespec &time, float mod){
           time += (mod*1000);
         }
@@ -105,7 +105,10 @@ void setTimer(int seconds, void * function, void * parameter){
 #ifdef _WIN32
 void getHomeDir(char * filePath)
 {
-   #error Unimlemented getHomeDir function
+   const char * home = getenv("USERPROFILE");
+   if(!home)
+      home = getenv("HOME");
+   strncpy(filePath, home ? home : ".", PATH_MAX);
 }
 #else
 void getHomeDir(char * filePath)

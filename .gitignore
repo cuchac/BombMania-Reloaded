@@ -1,2 +1,5 @@
 build/
 dist/
+build-windows/
+dist-windows/
+CEGUI.log
