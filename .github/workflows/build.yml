@@ -1,0 +1,29 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build - -t bombmania-build:latest < Dockerfile
+
+      - name: Compile and install
+        run: |
+          docker run --rm -u $(id -u):$(id -g) -v $PWD:/src bombmania-build:latest bash -c \
+            "mkdir -p /src/build && cd /src/build && cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr .. && make -j$(nproc) && make install DESTDIR=/src/dist"
+
+      - name: Package
+        run: tar -czf bombmania-linux-x86_64.tar.gz -C dist .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bombmania-linux-x86_64
+          path: bombmania-linux-x86_64.tar.gz
